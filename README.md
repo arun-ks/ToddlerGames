@@ -13,7 +13,7 @@ Intuitive, interactive Games For Toddlers to play on touch screen.
 | ![Spin Letters Preview](images/spin-letters.gif) | **Name:** [Spin Letters](https://arun-ks.github.io/ToddlerGames/SpinLetters.html)<br>**Game Play:** Spin Coin to see a new letter of the alphabet<br>**Age level:** +2 years+ |
 | ![Line Drawing Preview](images/line-drawing.gif) | **Name:** [Line Drawing](https://arun-ks.github.io/ToddlerGames/LineDrawing.html)<br>**Game Play:** Use finger to draw lines on screen. If you do not draw for 3 consecutive seconds, the screen will be cleared.<br>**Age level:** +1.5 years+ |
 | ![Word Floater Preview](images/word-floater.gif) | **Name:** [Word Floater](https://arun-ks.github.io/ToddlerGames/WordFloater.html)<br>**Game Play:** Familiar words floating around the screen.<br>**Age level:** +3 years+ |
-| ![Tap Fast Preview](images/tap-fast.gif) | **Name:** [Tap Fast](TapFast.html)<br>**Game Play:** Tap fast for 15 seconds to toss coins into a friendly character's mouth.<br>**Age level:** +1.5 years+ |
+| ![Tap Fast Preview](images/tap-fast.gif) | **Name:** [Tap Fast](https://arun-ks.github.io/ToddlerGames/TapFast.html)<br>**Game Play:** Tap fast for 15 seconds to toss coins into a friendly character's mouth.<br>**Age level:** +1.5 years+ |
 | | **Name:** TBD<br>**Game Play:** Hold screen for few seconds<br>**Age level:** 4 years+ |
 | | **Name:** TBD<br>**Game Play:** Make balls/snowflake? bounce by shaking the screen<br>**Age level:** +1.5 years |
 | | **Name:** TBD<br>**Game Play:** Keyboard piano, click a key to hear randomly assigned sound<br>**Age level:** +1.5 years |
