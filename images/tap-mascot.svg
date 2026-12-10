@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 340" role="img" aria-labelledby="title desc">
+  <title id="title">Happy coin catching mascot</title>
+  <desc id="desc">A cheerful golden orange character with an open mouth ready to catch coins.</desc>
+  <defs>
+    <linearGradient id="fur" x1=".12" y1=".08" x2=".88" y2=".95"><stop stop-color="#ffe98a"/><stop offset=".55" stop-color="#ffbf4d"/><stop offset="1" stop-color="#f58a36"/></linearGradient>
+    <linearGradient id="ear" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd86b"/><stop offset="1" stop-color="#f58a36"/></linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feDropShadow dx="0" dy="11" stdDeviation="8" flood-color="#501331" flood-opacity=".35"/></filter>
+  </defs>
+  <g filter="url(#shadow)">
+    <path d="M70 109C31 100 24 63 43 37c22 1 44 21 50 53M230 109c39-9 46-46 27-72-22 1-44 21-50 53" fill="url(#ear)" stroke="#f18a39" stroke-width="7"/>
+    <path d="M54 96c-3-22 5-37 18-45 12 9 19 22 21 39M246 96c3-22-5-37-18-45-12 9-19 22-21 39" fill="#f58f73" opacity=".72"/>
+    <path d="M54 279c-8 16-5 35 10 38 15 3 29-5 35-17M246 279c8 16 5 35-10 38-15 3-29-5-35-17" fill="#f3a13e" stroke="#e97d36" stroke-width="7"/>
+    <path d="M49 141c0-65 43-108 101-108s101 43 101 108v60c0 65-44 105-101 105S49 266 49 201z" fill="url(#fur)" stroke="#ed8a37" stroke-width="8"/>
+    <path d="M74 166c0-12 8-21 18-21s18 9 18 21-8 21-18 21-18-9-18-21zm116 0c0-12 8-21 18-21s18 9 18 21-8 21-18 21-18-9-18-21z" fill="#fff9e8"/>
+    <ellipse cx="99" cy="166" rx="7" ry="11" fill="#352343"/><ellipse cx="215" cy="166" rx="7" ry="11" fill="#352343"/>
+    <circle cx="101" cy="162" r="3" fill="#fff"/><circle cx="217" cy="162" r="3" fill="#fff"/>
+    <ellipse cx="67" cy="208" rx="19" ry="11" fill="#ff7e74" opacity=".66"/><ellipse cx="233" cy="208" rx="19" ry="11" fill="#ff7e74" opacity=".66"/>
+    <ellipse cx="150" cy="215" rx="35" ry="31" fill="#57243c"/>
+    <path d="M124 223c13-11 38-11 52 0-4 15-13 22-26 22s-22-7-26-22" fill="#ff6585"/>
+    <path d="M137 244c8 5 18 5 26 0" fill="none" stroke="#ffd0a5" stroke-width="4" stroke-linecap="round"/>
+    <path d="M109 90c13-13 27-18 41-18s28 5 41 18" fill="none" stroke="#fff6c3" stroke-width="7" stroke-linecap="round" opacity=".76"/>
+  </g>
+</svg>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#66205e">
+    <title>Tap Fast</title>
+    <style>
+        :root { color-scheme: light; font-family: "Trebuchet MS", Arial, sans-serif; }
+        * { box-sizing: border-box; }
+        html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+        body { background: #45144f; color: #fff9ea; user-select: none; -webkit-user-select: none; }
+        button { font: inherit; }
+        .game { position: relative; isolation: isolate; width: 100%; height: 100vh; height: 100dvh; min-height: 500px; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding: max(18px, env(safe-area-inset-top)) 20px max(16px, env(safe-area-inset-bottom)); background: radial-gradient(ellipse at 50% 34%, #f77969 0%, #c83d62 44%, #67245f 100%); }
+        .game::before, .game::after { content: ""; position: absolute; z-index: -1; width: 60vmin; height: 60vmin; border-radius: 50%; background: #ffce5b; opacity: .08; filter: blur(1px); }
+        .game::before { top: -36vmin; left: -20vmin; }
+        .game::after { bottom: -40vmin; right: -17vmin; }
+        .sparkles { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .68; background-image: radial-gradient(circle, #fff5bd 0 2px, transparent 3px), radial-gradient(circle, #ffde65 0 2px, transparent 3px), radial-gradient(circle, #ffe8ee 0 1.5px, transparent 2.5px); background-size: 91px 103px, 127px 117px, 73px 81px; background-position: 12px 25px, 52px 6px, 33px 44px; animation: sparkle-drift 10s linear infinite, sparkle-twinkle 1.7s ease-in-out infinite alternate; }
+        .topbar { position: relative; z-index: 2; width: min(100%, 500px); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .brand { padding: 10px 14px; border-radius: 999px; background: #581b50aa; box-shadow: inset 0 1px #ffffff55; font-size: 13px; font-weight: 900; letter-spacing: 1.4px; text-transform: uppercase; }
+        .timer { min-width: 108px; padding: 8px 14px; border-radius: 999px; background: #651c50bd; color: #fff09a; font-size: 24px; font-weight: 900; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; box-shadow: inset 0 1px #ffffff55; }
+        .title { z-index: 1; margin: clamp(18px, 4vh, 34px) 0 0; text-align: center; font-size: clamp(19px, 5vw, 25px); font-weight: 1000; letter-spacing: 2.2px; text-shadow: 0 3px #82294c; }
+        .mascot-wrap { position: relative; z-index: 1; display: grid; place-items: center; width: min(58vw, 260px); height: min(39vh, 280px); min-height: 200px; margin-top: 3px; flex: 0 1 auto; }
+        .mascot { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 9px 7px #4f12384d); animation: bob 1.65s ease-in-out infinite; transform-origin: 50% 75%; }
+        .mascot-wrap.chewing .mascot { animation: munch .28s ease-in-out 2; }
+        .mouth-target { position: absolute; left: 50%; top: 64%; width: 8px; height: 8px; transform: translate(-50%,-50%); opacity: 0; pointer-events: none; }
+        .score { z-index: 2; margin-top: -6px; text-align: center; text-shadow: 0 4px #752047; }
+        .score-number { display: block; font-size: clamp(54px, 15vw, 76px); font-weight: 1000; line-height: .9; font-variant-numeric: tabular-nums; }
+        .score-label { display: block; margin-top: 6px; font-size: 18px; font-weight: 1000; letter-spacing: 4px; }
+        .tap-button { z-index: 2; width: min(100%, 430px); min-height: 70px; margin-top: 17px; border: 0; border-radius: 15px; background: linear-gradient(180deg, #ff5369, #e4214d); color: white; box-shadow: 0 7px 0 #a71541, 0 12px 24px #3e0c3c55, inset 0 2px #ffffff5b; font-size: clamp(22px, 6vw, 27px); font-weight: 1000; letter-spacing: 1.8px; text-shadow: 0 2px #ab163c; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+        .tap-button:active { transform: translateY(4px); box-shadow: 0 3px 0 #a71541, inset 0 2px #ffffff5b; }
+        .tap-button:focus-visible { outline: 4px solid #fff2a5; outline-offset: 4px; }
+        .helper { z-index: 1; min-height: 20px; margin: 13px 0 0; color: #ffe8d2; font-size: 13px; font-weight: 700; text-align: center; }
+        .footer { z-index: 1; display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 14px; color: #ffedc8; font-size: 12px; font-weight: 900; letter-spacing: 1.2px; }
+        .footer-star { color: #ffdd62; font-size: 18px; }
+        .flying-coin { position: fixed; z-index: 5; width: 48px; height: 48px; object-fit: contain; pointer-events: none; filter: drop-shadow(0 4px 3px #46123966); animation: coin-flight 620ms cubic-bezier(.24,.78,.39,1.08) forwards; }
+        .end-modal { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; padding: 24px; background: #321039a8; backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+        .end-modal[hidden] { display: none; }
+        .modal-card { width: min(100%, 360px); padding: 28px 22px 25px; border-radius: 28px; background: linear-gradient(155deg,#ff8c71,#d73d65 62%,#8e2d71); box-shadow: 0 15px 45px #26082b88, inset 0 2px #ffffff66; text-align: center; animation: modal-pop .38s cubic-bezier(.2,.9,.3,1.2) both; }
+        .modal-star { margin: 0; color: #fff09a; font-size: 31px; letter-spacing: 8px; }
+        .modal-title { margin: 7px 0 0; color: #fff8e7; font-size: 29px; font-weight: 1000; letter-spacing: 1px; text-shadow: 0 3px #9c2b50; }
+        .modal-caption { margin: 10px 0 0; color: #fff1d7; font-size: 16px; font-weight: 800; }
+        .modal-score { display: block; margin-top: 4px; color: #fff09a; font-size: clamp(66px,20vw,88px); font-weight: 1000; line-height: 1.05; text-shadow: 0 5px #9b3052; }
+        .modal-score-label { display: block; margin-top: -2px; color: #fff7e4; font-size: 17px; font-weight: 1000; letter-spacing: 4px; }
+        .restart-button { width: 100%; min-height: 62px; margin-top: 23px; border: 0; border-radius: 15px; background: linear-gradient(#ffe47a,#ffbd43); color: #703047; box-shadow: 0 6px 0 #bb632c,inset 0 2px #ffffffa8; font-size: 21px; font-weight: 1000; letter-spacing: 1px; touch-action: manipulation; }
+        .restart-button:active { transform: translateY(3px); box-shadow: 0 3px 0 #bb632c,inset 0 2px #ffffffa8; }
+        .restart-button:focus-visible { outline: 4px solid #fff; outline-offset: 4px; }
+        @keyframes coin-flight { 0% { transform: translate(0,0) rotate(0) scale(.65); opacity: 0; } 12% { opacity: 1; transform: translate(calc(var(--dx) * .1),calc(var(--dy) * .12 - 42px)) rotate(100deg) scale(1.15); } 72% { opacity: 1; transform: translate(calc(var(--dx) * .73),calc(var(--dy) * .72 - 26px)) rotate(520deg) scale(.9); } 100% { transform: translate(var(--dx),var(--dy)) rotate(760deg) scale(.12); opacity: 0; } }
+        @keyframes bob { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-7px) rotate(1deg); } }
+        @keyframes munch { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06,.94) rotate(-2deg); } }
+        @keyframes sparkle-drift { from { background-position: 12px 25px,52px 6px,33px 44px; } to { background-position: 103px 128px,179px 123px,-40px 125px; } }
+        @keyframes sparkle-twinkle { from { opacity: .38; } to { opacity: .88; } }
+        @keyframes modal-pop { from { opacity: 0; transform: translateY(16px) scale(.88); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        @media (max-height: 650px) { .title { margin-top: 12px; } .mascot-wrap { height: 30vh; min-height: 155px; width: min(46vw,210px); } .tap-button { min-height: 60px; margin-top: 10px; } .helper { margin-top: 8px; } }
+        @media (prefers-reduced-motion: reduce) { .mascot,.sparkles { animation: none; } .flying-coin { animation-duration: 300ms; } .modal-card { animation: none; } }
+    </style>
+</head>
+<body>
+    <main class="game" id="game" aria-label="15 second Tap Fast game">
+        <div class="sparkles" aria-hidden="true"></div>
+        <header class="topbar">
+            <div class="brand">Tap Fast</div>
+            <div class="timer" id="timer" aria-label="15 seconds remaining">15.00</div>
+        </header>
+        <h1 class="title" id="title">TAP TO FEED THE FUN!</h1>
+        <div class="mascot-wrap" id="mascot-wrap" aria-hidden="true">
+            <img class="mascot" src="images/tap-mascot.svg" alt="">
+            <span class="mouth-target" id="mouth-target"></span>
+        </div>
+        <div class="score" aria-live="polite" aria-atomic="true">
+            <span class="score-number" id="score">0</span>
+            <span class="score-label">HITS</span>
+        </div>
+        <button class="tap-button" id="tap-button" type="button">TAP FAST!</button>
+        <p class="helper" id="helper">First tap starts your 15 seconds · Click or press Space</p>
+        <div class="footer" aria-hidden="true"><span class="footer-star">★</span><span>READY, SET, TAP!</span><span class="footer-star">★</span></div>
+        <audio id="coin-sound" src="sounds/coinflip.mp3" preload="auto"></audio>
+        <audio id="finish-sound" src="sounds/correct.mp3" preload="auto"></audio>
+        <div class="end-modal" id="end-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-caption" hidden>
+            <section class="modal-card">
+                <p class="modal-star" aria-hidden="true">★ ★ ★</p>
+                <h2 class="modal-title" id="modal-title">TIME'S UP!</h2>
+                <p class="modal-caption" id="modal-caption">You caught</p>
+                <strong class="modal-score" id="final-score">0</strong>
+                <span class="modal-score-label">COINS</span>
+                <button class="restart-button" id="restart-button" type="button">PLAY AGAIN!</button>
+            </section>
+        </div>
+    </main>
+    <script>
+        (() => {
+            const duration = 15000;
+            const game = document.getElementById("game");
+            const title = document.getElementById("title");
+            const timer = document.getElementById("timer");
+            const score = document.getElementById("score");
+            const button = document.getElementById("tap-button");
+            const helper = document.getElementById("helper");
+            const mascot = document.getElementById("mascot-wrap");
+            const mouth = document.getElementById("mouth-target");
+            const coinSound = document.getElementById("coin-sound");
+            const finishSound = document.getElementById("finish-sound");
+            const endModal = document.getElementById("end-modal");
+            const finalScore = document.getElementById("final-score");
+            const restartButton = document.getElementById("restart-button");
+            let hits = 0;
+            let startedAt = 0;
+            let intervalId = 0;
+            let finished = false;
+
+            function play(sound, rate = 1) {
+                const voice = sound.cloneNode();
+                voice.playbackRate = rate;
+                voice.volume = 0.42;
+                voice.play().catch(() => {});
+            }
+
+            function tossCoin() {
+                const coin = document.createElement("img");
+                const stage = game.getBoundingClientRect();
+                const buttonBox = button.getBoundingClientRect();
+                const mouthBox = mouth.getBoundingClientRect();
+                const startX = buttonBox.left + buttonBox.width / 2 - stage.left + (Math.random() - .5) * 70;
+                const startY = buttonBox.top + buttonBox.height / 2 - stage.top;
+                const endX = mouthBox.left + mouthBox.width / 2 - stage.left;
+                const endY = mouthBox.top + mouthBox.height / 2 - stage.top;
+                coin.className = "flying-coin";
+                coin.src = "images/tap-coin.svg";
+                coin.alt = "";
+                coin.setAttribute("aria-hidden", "true");
+                coin.style.left = `${startX - 24}px`;
+                coin.style.top = `${startY - 24}px`;
+                coin.style.setProperty("--dx", `${endX - startX}px`);
+                coin.style.setProperty("--dy", `${endY - startY}px`);
+                game.appendChild(coin);
+                coin.addEventListener("animationend", () => coin.remove(), { once: true });
+                mascot.classList.remove("chewing");
+                void mascot.offsetWidth;
+                mascot.classList.add("chewing");
+                window.setTimeout(() => mascot.classList.remove("chewing"), 620);
+                play(coinSound, 2.25);
+            }
+
+            function endRound() {
+                finished = true;
+                window.clearInterval(intervalId);
+                timer.textContent = "00.00";
+                timer.setAttribute("aria-label", "Time is up");
+                finalScore.textContent = String(hits);
+                endModal.hidden = false;
+                restartButton.focus();
+                play(finishSound, 1.25);
+            }
+
+            function updateTimer() {
+                const remaining = Math.max(0, duration - (Date.now() - startedAt));
+                const centiseconds = Math.ceil(remaining / 10);
+                const seconds = Math.floor(centiseconds / 100);
+                const hundredths = centiseconds % 100;
+                timer.textContent = `${String(seconds).padStart(2, "0")}.${String(hundredths).padStart(2, "0")}`;
+                timer.setAttribute("aria-label", `${seconds} second${seconds === 1 ? "" : "s"} remaining`);
+                if (remaining <= 0) endRound();
+            }
+
+            function tap() {
+                if (finished) {
+                    resetRound();
+                    startRound();
+                    return;
+                }
+                if (!startedAt) {
+                    startedAt = Date.now();
+                    helper.textContent = "Keep going! Coins fly into the mascot's mouth";
+                    intervalId = window.setInterval(updateTimer, 80);
+                }
+                if (Date.now() - startedAt >= duration) {
+                    endRound();
+                    return;
+                }
+                hits += 1;
+                score.textContent = String(hits);
+                tossCoin();
+            }
+
+            function startRound() {
+                title.textContent = "TAP TO FEED THE FUN!";
+                button.textContent = "TAP FAST!";
+                helper.textContent = "First tap starts your 15 seconds · Click or press Space";
+                timer.textContent = "15.00";
+                timer.setAttribute("aria-label", "15 seconds remaining");
+            }
+
+            function resetRound() {
+                window.clearInterval(intervalId);
+                hits = 0;
+                startedAt = 0;
+                finished = false;
+                score.textContent = "0";
+                endModal.hidden = true;
+                button.focus();
+                startRound();
+            }
+
+            button.addEventListener("click", tap);
+            restartButton.addEventListener("click", resetRound);
+            document.addEventListener("keydown", event => {
+                const target = event.target;
+                const isTyping = target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+                if (event.code === "Space" && !event.repeat && !isTyping && endModal.hidden) {
+                    event.preventDefault();
+                    tap();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
