@@ -31,7 +31,7 @@
         .tap-button:active { transform: translateY(4px); box-shadow: 0 3px 0 #a71541, inset 0 2px #ffffff5b; }
         .tap-button:focus-visible { outline: 4px solid #fff2a5; outline-offset: 4px; }
         .helper { z-index: 1; min-height: 20px; margin: 13px 0 0; color: #ffe8d2; font-size: 13px; font-weight: 700; text-align: center; }
-        .flying-coin { position: fixed; z-index: 5; width: 48px; height: 48px; object-fit: contain; pointer-events: none; filter: drop-shadow(0 4px 3px #46123966); animation: coin-flight 620ms cubic-bezier(.24,.78,.39,1.08) forwards; }
+        .flying-coin { position: absolute; z-index: 5; width: 44px; height: 44px; object-fit: contain; pointer-events: none; filter: drop-shadow(0 4px 3px #46123966); animation: coin-rain 820ms cubic-bezier(.22,.62,.38,1) both; }
         .end-modal { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; padding: 24px; background: #321039a8; backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
         .end-modal[hidden] { display: none; }
         .modal-card { width: min(100%, 360px); padding: 28px 22px 25px; border-radius: 28px; background: linear-gradient(155deg,#ff8c71,#d73d65 62%,#8e2d71); box-shadow: 0 15px 45px #26082b88, inset 0 2px #ffffff66; text-align: center; animation: modal-pop .38s cubic-bezier(.2,.9,.3,1.2) both; }
@@ -43,7 +43,7 @@
         .restart-button { width: 100%; min-height: 62px; margin-top: 23px; border: 0; border-radius: 15px; background: linear-gradient(#ffe47a,#ffbd43); color: #703047; box-shadow: 0 6px 0 #bb632c,inset 0 2px #ffffffa8; font-size: 21px; font-weight: 1000; letter-spacing: 1px; touch-action: manipulation; }
         .restart-button:active { transform: translateY(3px); box-shadow: 0 3px 0 #bb632c,inset 0 2px #ffffffa8; }
         .restart-button:focus-visible { outline: 4px solid #fff; outline-offset: 4px; }
-        @keyframes coin-flight { 0% { transform: translate(0,0) rotate(0) scale(.65); opacity: 0; } 12% { opacity: 1; transform: translate(calc(var(--dx) * .1),calc(var(--dy) * .12 - 42px)) rotate(100deg) scale(1.15); } 72% { opacity: 1; transform: translate(calc(var(--dx) * .73),calc(var(--dy) * .72 - 26px)) rotate(520deg) scale(.9); } 100% { transform: translate(var(--dx),var(--dy)) rotate(760deg) scale(.12); opacity: 0; } }
+        @keyframes coin-rain { 0% { transform: translate(0,0) rotate(-25deg) scale(.65); opacity: 0; } 12% { opacity: 1; } 58% { transform: translate(calc(var(--dx) * .58 + var(--bend)),calc(var(--dy) * .58)) rotate(430deg) scale(1); opacity: 1; } 100% { transform: translate(var(--dx),var(--dy)) rotate(780deg) scale(.12); opacity: 0; } }
         @keyframes bob { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-7px) rotate(1deg); } }
         @keyframes munch { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06,.94) rotate(-2deg); } }
         @keyframes sparkle-drift { from { background-position: 12px 25px,52px 6px,33px 44px; } to { background-position: 103px 128px,179px 123px,-40px 125px; } }
@@ -77,7 +77,7 @@
             .timer { min-width: 98px; padding-right: 11px; padding-left: 11px; font-size: 22px; }
             .mascot-wrap { width: min(58vw, 220px); }
         }
-        @media (prefers-reduced-motion: reduce) { .mascot,.sparkles { animation: none; } .flying-coin { animation-duration: 300ms; } .modal-card { animation: none; } }
+        @media (prefers-reduced-motion: reduce) { .mascot,.sparkles { animation: none; } .flying-coin { animation-duration: 420ms; } .modal-card { animation: none; } }
     </style>
 </head>
 <body>
@@ -94,7 +94,7 @@
         </div>
         <div class="score" aria-live="polite" aria-atomic="true">
             <span class="score-number" id="score">0</span>
-            <span class="score-label">HITS</span>
+            <span class="score-label">TAPS</span>
         </div>
         <button class="tap-button" id="tap-button" type="button">TAP FAST!</button>
         <p class="helper" id="helper">First tap starts your 15 seconds · Click or press Space</p>
@@ -104,9 +104,9 @@
             <section class="modal-card">
                 <p class="modal-star" aria-hidden="true">★ ★ ★</p>
                 <h2 class="modal-title" id="modal-title">TIME'S UP!</h2>
-                <p class="modal-caption" id="modal-caption">You caught</p>
+                <p class="modal-caption" id="modal-caption">You tapped</p>
                 <strong class="modal-score" id="final-score">0</strong>
-                <span class="modal-score-label">COINS</span>
+                <span class="modal-score-label">TAPS</span>
                 <button class="restart-button" id="restart-button" type="button">PLAY AGAIN!</button>
             </section>
         </div>
@@ -127,7 +127,7 @@
             const endModal = document.getElementById("end-modal");
             const finalScore = document.getElementById("final-score");
             const restartButton = document.getElementById("restart-button");
-            let hits = 0;
+            let taps = 0;
             let startedAt = 0;
             let intervalId = 0;
             let finished = false;
@@ -139,29 +139,36 @@
                 voice.play().catch(() => {});
             }
 
-            function tossCoin() {
-                const coin = document.createElement("img");
+            function dropCoinVolley() {
                 const stage = game.getBoundingClientRect();
-                const buttonBox = button.getBoundingClientRect();
                 const mouthBox = mouth.getBoundingClientRect();
-                const startX = buttonBox.left + buttonBox.width / 2 - stage.left + (Math.random() - .5) * 70;
-                const startY = buttonBox.top + buttonBox.height / 2 - stage.top;
                 const endX = mouthBox.left + mouthBox.width / 2 - stage.left;
                 const endY = mouthBox.top + mouthBox.height / 2 - stage.top;
-                coin.className = "flying-coin";
-                coin.src = "images/tap-coin.svg";
-                coin.alt = "";
-                coin.setAttribute("aria-hidden", "true");
-                coin.style.left = `${startX - 24}px`;
-                coin.style.top = `${startY - 24}px`;
-                coin.style.setProperty("--dx", `${endX - startX}px`);
-                coin.style.setProperty("--dy", `${endY - startY}px`);
-                game.appendChild(coin);
-                coin.addEventListener("animationend", () => coin.remove(), { once: true });
+                const coinCount = 10;
+                const coinSize = 44;
+
+                for (let index = 0; index < coinCount; index += 1) {
+                    const coin = document.createElement("img");
+                    const startX = coinSize / 2 + Math.random() * (stage.width - coinSize);
+                    const startY = -45 - Math.random() * 145;
+                    const bend = (startX - endX) * 0.14;
+                    coin.className = "flying-coin";
+                    coin.src = "images/tap-coin.svg";
+                    coin.alt = "";
+                    coin.setAttribute("aria-hidden", "true");
+                    coin.style.left = `${startX - coinSize / 2}px`;
+                    coin.style.top = `${startY}px`;
+                    coin.style.setProperty("--dx", `${endX - startX}px`);
+                    coin.style.setProperty("--dy", `${endY - startY}px`);
+                    coin.style.setProperty("--bend", `${bend}px`);
+                    coin.style.animationDelay = `${index * 24 + Math.random() * 100}ms`;
+                    game.appendChild(coin);
+                    coin.addEventListener("animationend", () => coin.remove(), { once: true });
+                }
                 mascot.classList.remove("chewing");
                 void mascot.offsetWidth;
                 mascot.classList.add("chewing");
-                window.setTimeout(() => mascot.classList.remove("chewing"), 620);
+                window.setTimeout(() => mascot.classList.remove("chewing"), 560);
                 play(coinSound, 2.25);
             }
 
@@ -170,7 +177,7 @@
                 window.clearInterval(intervalId);
                 timer.textContent = "00.00";
                 timer.setAttribute("aria-label", "Time is up");
-                finalScore.textContent = String(hits);
+                finalScore.textContent = String(taps);
                 endModal.hidden = false;
                 restartButton.focus();
                 play(finishSound, 1.25);
@@ -201,9 +208,9 @@
                     endRound();
                     return;
                 }
-                hits += 1;
-                score.textContent = String(hits);
-                tossCoin();
+                taps += 1;
+                score.textContent = String(taps);
+                dropCoinVolley();
             }
 
             function startRound() {
@@ -216,7 +223,7 @@
 
             function resetRound() {
                 window.clearInterval(intervalId);
-                hits = 0;
+                taps = 0;
                 startedAt = 0;
                 finished = false;
                 score.textContent = "0";
